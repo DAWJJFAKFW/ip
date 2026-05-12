@@ -11,14 +11,12 @@ app.use(helmet());
 app.use(cors());
 app.use(bodyParser.json());
 
-// Limita las peticiones por IP (protección básica)
 app.use(rateLimit({ windowMs: 60 * 1000, max: 120 }));
 
 const PORT = process.env.PORT || 3000;
 const DATA_FILE = "./licenses.json";
-const ADMIN_TOKEN = process.env.ADMIN_TOKEN || "CAMBIA_ESTE_TOKEN"; // Se configura en Render
+const ADMIN_TOKEN = process.env.ADMIN_TOKEN || "CAMBIA_ESTE_TOKEN";
 
-// Funciones auxiliares
 function ensureDataFile() {
   if (!fs.existsSync(DATA_FILE)) fs.writeFileSync(DATA_FILE, "[]", "utf8");
 }
@@ -38,12 +36,10 @@ function generateKey() {
   return crypto.randomBytes(16).toString("hex");
 }
 
-// Ruta raíz (para probar si está online)
 app.get("/", (req, res) => {
-  res.send("✅ Servidor de licencias MTA activo");
+  res.send("Servidor de licencias MTA activo");
 });
 
-// Crear licencia (solo con token de admin)
 app.post("/crear", (req, res) => {
   const token = req.headers["x-admin-token"];
   if (!token || token !== ADMIN_TOKEN) {
@@ -72,7 +68,6 @@ app.post("/crear", (req, res) => {
   res.json({ creada: true, licencia: nuevaLicencia });
 });
 
-// Verificar licencia
 app.post("/verificar", (req, res) => {
   const { key, ip } = req.body || {};
   if (!key) return res.json({ valida: false, mensaje: "Falta la clave" });
